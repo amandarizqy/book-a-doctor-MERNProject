@@ -10,11 +10,11 @@ const { notify, format } = require('../utils/notify');
 
 router.use(protect);
 
-// Konfirmasi ke pasien dan perbarui layar yang sedang terbuka
+// Confirm to the patient and update the currently open screen
 const tell = (a, type, title) =>
-  notify(a.patient, `${type}:${a._id}:${a.slotStart.getTime()}`, title, `Jadwal: ${format(a.slotStart)}.`);
+  notify(a.patient, `${type}:${a._id}:${a.slotStart.getTime()}`, title, `Schedule: ${format(a.slotStart)}.`);
 
-// Kembalikan waktu slot bila masih bisa dipesan, jika tidak null
+// Return the slot time if it is still available; otherwise, return null
 async function openSlot(doctorId, value) {
   const time = new Date(typeof value === 'string' ? value : NaN);
   if (Number.isNaN(time.getTime())) return null;
@@ -25,22 +25,22 @@ async function openSlot(doctorId, value) {
 
 const clash = (patient, slotStart) =>
   Appointment.exists({ patient, slotStart, status: { $ne: 'cancelled' } });
-const taken = (res) => res.status(409).json({ message: 'Slot sudah tidak tersedia' });
-const busy = (res) => res.status(409).json({ message: 'Kamu sudah punya janji di jam itu' });
+const taken = (res) => res.status(409).json({ message: 'Slot is no longer available' });
+const busy = (res) => res.status(409).json({ message: 'You already have an appointment at that time' });
 
 router.post('/', allow('patient'), async (req, res) => {
   const { doctorId, slotStart } = req.body || {};
-  if (!isValidObjectId(doctorId)) return res.status(400).json({ message: 'Dokter tidak valid' });
+  if (!isValidObjectId(doctorId)) return res.status(400).json({ message: 'Invalid doctor' });
   const slot = await openSlot(doctorId, slotStart);
   if (!slot) return taken(res);
   if (await clash(req.user.id, slot)) return busy(res);
   try {
     const appointment = await Appointment.create({ patient: req.user.id, doctor: doctorId, slotStart: slot });
     await audit(req.user.id, 'appointment_booked', appointment._id);
-    await tell(appointment, 'booked', 'Janji temu terkonfirmasi');
+    await tell(appointment, 'booked', 'Appointment confirmed');
     res.status(201).json({ appointment });
   } catch (err) {
-    if (err.code === 11000) return taken(res); // keduluan pasien lain
+    if (err.code === 11000) return taken(res); // another patient got there first
     throw err;
   }
 });
@@ -64,14 +64,14 @@ router.get('/mine', allow('patient', 'doctor'), async (req, res) => {
   });
 });
 
-// Hanya janji milik sendiri, berstatus booked, dan belum lewat yang bisa diubah
+// Only the patient's own booked appointments that have not passed can be changed
 async function ownUpcoming(req) {
   if (!isValidObjectId(req.params.id)) return null;
   return Appointment.findOne({
     _id: req.params.id, patient: req.user.id, status: 'booked', slotStart: { $gt: new Date() },
   });
 }
-const notFound = (res) => res.status(404).json({ message: 'Janji temu tidak bisa diubah' });
+const notFound = (res) => res.status(404).json({ message: 'Appointment cannot be changed' });
 
 router.patch('/:id/cancel', allow('patient'), async (req, res) => {
   const appointment = await ownUpcoming(req);
@@ -79,7 +79,7 @@ router.patch('/:id/cancel', allow('patient'), async (req, res) => {
   appointment.status = 'cancelled';
   await appointment.save();
   await audit(req.user.id, 'appointment_cancelled', appointment._id);
-  await tell(appointment, 'cancelled', 'Janji temu dibatalkan');
+  await tell(appointment, 'cancelled', 'Appointment cancelled');
   res.json({ appointment });
 });
 
@@ -97,7 +97,7 @@ router.patch('/:id/reschedule', allow('patient'), async (req, res) => {
     throw err;
   }
   await audit(req.user.id, 'appointment_rescheduled', appointment._id);
-  await tell(appointment, 'moved', 'Jadwal janji temu diubah');
+  await tell(appointment, 'moved', 'Appointment schedule changed');
   res.json({ appointment });
 });
 

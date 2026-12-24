@@ -9,7 +9,7 @@ const { runReminders } = require('./utils/queue');
 const { licenseReminders } = require('./utils/license');
 
 if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET belum diisi di .env');
+  console.error('JWT_SECRET is not set in .env');
   process.exit(1);
 }
 
@@ -30,12 +30,12 @@ app.use('/api/license', require('./routes/license'));
 app.use('/api/records', require('./routes/records'));
 
 app.use((err, req, res, next) => {
-  if (err.name === 'MulterError') return res.status(400).json({ message: 'Ukuran file maksimal 5 MB' });
-  if (err.code === 11000) return res.status(409).json({ message: 'Email sudah terdaftar' });
+  if (err.name === 'MulterError') return res.status(400).json({ message: 'Maximum file size is 5 MB' });
+  if (err.code === 11000) return res.status(409).json({ message: 'Email is already registered' });
   if (err.name === 'ValidationError') return res.status(400).json({ message: err.message });
-  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'JSON tidak valid' });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON' });
   console.error(err);
-  res.status(500).json({ message: 'Terjadi kesalahan di server' });
+  res.status(500).json({ message: 'An error occurred on the server' });
 });
 
 const PORT = process.env.PORT || 5000;
@@ -43,9 +43,9 @@ connectDB()
   .then(() => {
     const server = http.createServer(app);
     live.start(server, origin);
-    server.listen(PORT, () => console.log(`Server jalan di http://localhost:${PORT}`));
+    server.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 
-    // Tugas berkala: pengingat, peringatan antrean, dan kirim email
+    // Scheduled tasks: reminders, queue alerts, and email delivery
     const safe = (job) => () => job().catch((err) => console.error(err.message));
     setInterval(safe(runReminders), 60000);
     setInterval(safe(sendPending), 10000);
@@ -54,6 +54,6 @@ connectDB()
     safe(licenseReminders)();
   })
   .catch((err) => {
-    console.error('Gagal terhubung:', err.message);
+    console.error('Failed to connect:', err.message);
     process.exit(1);
   });

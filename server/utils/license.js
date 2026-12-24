@@ -1,12 +1,12 @@
 const { DoctorProfile } = require('../models');
 const { notify, format } = require('./notify');
 
-// Filter MongoDB: dokter yang STR/SIP-nya belum kedaluwarsa
+// MongoDB filter: doctors whose STR/SIP has not expired
 const notExpired = () => ({
   $nor: [{ 'str.expiresAt': { $lt: new Date() } }, { 'sip.expiresAt': { $lt: new Date() } }],
 });
 
-// Ingatkan dokter 30 hari sebelum izin habis
+// Remind doctors 30 days before their licenses expire
 async function licenseReminders() {
   const limit = new Date(Date.now() + 30 * 864e5);
   for (const type of ['str', 'sip']) {
@@ -15,7 +15,7 @@ async function licenseReminders() {
     });
     for (const d of list)
       await notify(d.user, `license:${type}:${d._id}:${d[type].expiresAt.getTime()}`,
-        `${type.toUpperCase()} akan kedaluwarsa`, `Berlaku sampai ${format(d[type].expiresAt)}. Segera perpanjang.`);
+        `${type.toUpperCase()} will expire soon`, `Valid until ${format(d[type].expiresAt)}. Renew it promptly.`);
   }
 }
 

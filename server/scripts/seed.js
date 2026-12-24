@@ -1,5 +1,5 @@
-// Isi data contoh : node scripts/seed.js
-// Hapus data contoh: node scripts/seed.js --hapus
+// Seed sample data: node scripts/seed.js
+// Remove sample data: node scripts/seed.js --hapus
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -7,7 +7,7 @@ const connectDB = require('../config/db');
 const m = require('../models');
 const { slotsFor, clinicDate } = require('../utils/slots');
 
-const DOMAIN = '@dummy.test'; // penanda data contoh
+const DOMAIN = '@dummy.test'; // sample data marker
 const PASSWORD = 'dummy12345';
 const doctorsData = [
   ['dr. Sari Wulandari', 'sari', 'Anak', 'Klinik Sehat Bersama', 150000],
@@ -16,7 +16,7 @@ const doctorsData = [
 ];
 const patientsData = [['Andi Pratama', 'andi'], ['Dewi Lestari', 'dewi'], ['Fajar Nugroho', 'fajar']];
 
-// Hanya menghapus data milik akun @dummy.test
+// Only deletes data belonging to @dummy.test accounts
 async function clear() {
   const users = await m.User.find({ email: /@dummy\.test$/ });
   const ids = users.map((u) => u._id);
@@ -38,7 +38,7 @@ async function seed() {
   const addUser = (name, tag, role) =>
     m.User.create({ name, email: tag + DOMAIN, role, passwordHash, isVerified: true });
 
-  await addUser('Admin Contoh', 'admin', 'admin');
+  await addUser('Sample Admin', 'admin', 'admin');
   const patients = [];
   for (const [name, tag] of patientsData) patients.push(await addUser(name, tag, 'patient'));
 
@@ -56,7 +56,7 @@ async function seed() {
     doctors.push(profile);
   }
 
-  // Janji untuk dr. Sari: hari ini kalau masih ada jam, kalau tidak besok
+  // Appointments for dr. Sari: today if slots are available, otherwise tomorrow
   const schedules = await m.Schedule.find({ doctor: doctors[0]._id });
   const free = (date) => slotsFor(schedules, date).filter((s) => s > new Date());
   let slots = free(clinicDate(new Date()));
@@ -64,14 +64,14 @@ async function seed() {
   for (let i = 0; i < 3; i += 1)
     await m.Appointment.create({ patient: patients[i]._id, doctor: doctors[0]._id, slotStart: slots[i] });
 
-  // Satu kunjungan lama yang sudah selesai, lengkap dengan catatan
+  // One completed past visit with complete records
   const past = slotsFor(schedules, clinicDate(new Date(Date.now() - 7 * 864e5)))[2];
   const done = await m.Appointment.create({
     patient: patients[0]._id, doctor: doctors[0]._id, slotStart: past,
     status: 'completed', startedAt: past, finishedAt: new Date(past.getTime() + 15 * 60000),
   });
   await m.VisitRecord.create({
-    appointment: done._id, summary: 'Demam ringan (data contoh).', prescription: 'Istirahat dan banyak minum.',
+    appointment: done._id, summary: 'Mild fever (sample data).', prescription: 'Rest and drink plenty of fluids.',
   });
 }
 
@@ -80,10 +80,10 @@ async function seed() {
     await connectDB();
     await clear();
     if (process.argv.includes('--hapus')) {
-      console.log('Data contoh dihapus');
+      console.log('Sample data deleted');
     } else {
       await seed();
-      console.log(`Data contoh dibuat. Password semua akun: ${PASSWORD}`);
+      console.log(`Sample data created. Password for all accounts: ${PASSWORD}`);
       console.table([
         { role: 'admin', email: 'admin' + DOMAIN },
         ...doctorsData.map((d) => ({ role: 'doctor', email: d[1] + DOMAIN })),
@@ -91,7 +91,7 @@ async function seed() {
       ]);
     }
   } catch (err) {
-    console.error('Gagal:', err.message);
+    console.error('Failed:', err.message);
     process.exitCode = 1;
   } finally {
     await mongoose.disconnect();

@@ -8,7 +8,7 @@ const todayRange = () => {
   return { $gte: start, $lt: new Date(start.getTime() + 864e5) };
 };
 
-// Antrean hari ini untuk satu dokter, lengkap dengan perkiraan jam masuk
+// Today's queue for one doctor, including estimated appointment times
 async function buildQueue(doctorId) {
   const list = await Appointment.find({
     doctor: doctorId, status: { $ne: 'cancelled' }, slotStart: todayRange(),
@@ -37,15 +37,15 @@ async function buildQueue(doctorId) {
   });
 }
 
-// Beri tahu pasien yang gilirannya dekat atau terlambat lebih dari 15 menit
+// Notify patients whose turn is approaching or is delayed by more than 15 minutes
 async function sendAlerts(doctorId) {
   for (const { appointment: a, ahead, eta } of await buildQueue(doctorId)) {
     if (!eta) continue;
     const id = `${a._id}:${a.slotStart.getTime()}`;
     if (ahead <= 1 && eta - Date.now() < 30 * 60000)
-      await notify(a.patient._id, `turn:${id}`, 'Giliranmu sudah dekat', `Perkiraan masuk ${format(eta)}.`);
+      await notify(a.patient._id, `turn:${id}`, 'Your turn is approaching', `Estimated time: ${format(eta)}.`);
     if (eta - a.slotStart > 15 * 60000)
-      await notify(a.patient._id, `delay:${id}`, 'Dokter terlambat', `Perkiraan masukmu menjadi ${format(eta)}.`);
+      await notify(a.patient._id, `delay:${id}`, 'The doctor is delayed', `Your estimated time is now ${format(eta)}.`);
   }
 }
 
@@ -54,8 +54,8 @@ async function runReminders() {
     status: 'booked', slotStart: { $gt: new Date(), $lte: new Date(Date.now() + 864e5) },
   });
   for (const a of soon)
-    await notify(a.patient, `reminder:${a._id}:${a.slotStart.getTime()}`, 'Pengingat janji temu',
-      `Janji temumu pada ${format(a.slotStart)}.`);
+    await notify(a.patient, `reminder:${a._id}:${a.slotStart.getTime()}`, 'Appointment reminder',
+      `Your appointment is scheduled for ${format(a.slotStart)}.`);
 
   const doctors = await Appointment.distinct('doctor', {
     status: { $in: ['booked', 'checked_in', 'in_progress'] }, slotStart: todayRange(),

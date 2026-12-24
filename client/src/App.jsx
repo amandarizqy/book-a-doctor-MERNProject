@@ -11,7 +11,7 @@ export default function App() {
   const [loading, setLoading] = useState(() => !!localStorage.getItem('token'));
   const [error, setError] = useState('');
 
-  // Pulihkan sesi setelah halaman di-refresh
+  // Restore the session after the page is refreshed
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
@@ -33,8 +33,8 @@ export default function App() {
     setUser(null);
   };
 
-  if (loading) return <p className="status">Memuat...</p>;
-  if (error) return <p className="status">{error} Muat ulang halaman untuk mencoba lagi.</p>;
+  if (loading) return <p className="status">Loading...</p>;
+  if (error) return <p className="status">{error} Reload the page to try again.</p>;
 
   const guest = (page) => (user ? <Navigate to="/" replace /> : <AuthLayout>{page}</AuthLayout>);
 

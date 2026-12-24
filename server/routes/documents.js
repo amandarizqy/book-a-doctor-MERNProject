@@ -5,11 +5,11 @@ const { MedicalDocument, Appointment, DoctorProfile } = require('../models');
 const { protect, allow } = require('../middleware/auth');
 const live = require('../utils/live');
 
-// File disimpan di MongoDB (GridFS) agar tidak perlu layanan tambahan
+// Files are stored in MongoDB (GridFS), so no additional service is needed
 const bucket = () => new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'files' });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 
-// Cek isi file, bukan hanya nama atau tipe yang dikirim browser
+// Check the file contents, not only the name or type submitted by the browser
 function detect(buffer) {
   const hex = buffer.subarray(0, 8).toString('hex');
   if (hex.startsWith('255044462d')) return 'application/pdf';
@@ -18,7 +18,7 @@ function detect(buffer) {
   return null;
 }
 
-// Pasien pemilik atau dokter yang bertugas
+// The patient who owns the appointment or the assigned doctor
 async function access(req, appointmentId) {
   if (!mongoose.isValidObjectId(appointmentId)) return null;
   const a = await Appointment.findById(appointmentId);
@@ -28,7 +28,7 @@ async function access(req, appointmentId) {
       (await DoctorProfile.exists({ _id: a.doctor, user: req.user.id, status: 'approved' }))) return a;
   return null;
 }
-const denied = (res) => res.status(404).json({ message: 'Dokumen atau janji tidak ditemukan' });
+const denied = (res) => res.status(404).json({ message: 'Document or appointment not found' });
 const view = (d) => ({ id: d._id, name: d.fileName, size: d.size, reviewed: !!d.reviewedAt });
 
 router.use(protect);
@@ -43,11 +43,11 @@ router.post('/appointment/:id', allow('patient'), upload.single('file'), async (
   const a = await access(req, req.params.id);
   if (!a) return denied(res);
   if (!['booked', 'checked_in'].includes(a.status))
-    return res.status(409).json({ message: 'Janji ini tidak menerima file lagi' });
+    return res.status(409).json({ message: 'This appointment no longer accepts files' });
   const type = req.file && detect(req.file.buffer);
-  if (!type) return res.status(400).json({ message: 'Hanya file PDF, JPG, atau PNG' });
+  if (!type) return res.status(400).json({ message: 'Only PDF, JPG, or PNG files are allowed' });
   if ((await MedicalDocument.countDocuments({ appointment: a._id })) >= 5)
-    return res.status(409).json({ message: 'Maksimal 5 file per janji' });
+    return res.status(409).json({ message: 'Maximum of 5 files per appointment' });
 
   const name = Buffer.from(req.file.originalname, 'latin1').toString('utf8').slice(0, 150);
   const stream = bucket().openUploadStream(name);
@@ -83,12 +83,12 @@ router.get('/:id', async (req, res) => {
 router.delete('/:id', allow('patient'), async (req, res) => {
   const doc = await find(req);
   if (!doc) return denied(res);
-  // Syarat reviewedAt kosong dicek bersamaan dengan penghapusan
+  // Ensure reviewedAt is empty while deleting the document
   const removed = await MedicalDocument.findOneAndDelete({ _id: doc._id, reviewedAt: null });
-  if (!removed) return res.status(409).json({ message: 'File sudah diperiksa dokter, tidak bisa dihapus' });
+  if (!removed) return res.status(409).json({ message: 'The file has been reviewed by the doctor and cannot be deleted' });
   await bucket().delete(new mongoose.Types.ObjectId(removed.fileKey));
   live.refresh();
-  res.json({ message: 'File dihapus' });
+  res.json({ message: 'File deleted' });
 });
 
 module.exports = router;

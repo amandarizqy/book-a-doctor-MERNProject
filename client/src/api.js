@@ -13,11 +13,11 @@ export async function api(path, { body, token = localStorage.getItem('token'), m
       body: isForm ? body : body && JSON.stringify(body),
     });
   } catch {
-    throw new Error('Server tidak bisa dihubungi. Pastikan backend sudah jalan.');
+    throw new Error('The server could not be reached. Make sure the backend is running.');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.message || 'Terlalu banyak percobaan atau server bermasalah.');
+    const error = new Error(data.message || 'Too many attempts or a server problem occurred.');
     error.status = res.status;
     throw error;
   }
@@ -37,6 +37,6 @@ export async function download(path, name) {
   const res = await fetch(API_URL + path, {
     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
   });
-  if (!res.ok) throw new Error('File tidak bisa diunduh');
+  if (!res.ok) throw new Error('The file could not be downloaded');
   saveFile(await res.blob(), name || res.headers.get('content-disposition')?.match(/filename="(.+?)"/)?.[1] || 'file');
 }

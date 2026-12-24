@@ -2,7 +2,7 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 let io;
 
-// Hanya mengirim sinyal "ada perubahan", data diambil ulang lewat API
+// Only sends a "data changed" signal; updated data is fetched again through the API
 exports.start = (httpServer, origin) => {
   io = new Server(httpServer, { cors: { origin } });
   io.use((socket, next) => {

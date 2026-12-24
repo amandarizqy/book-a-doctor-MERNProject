@@ -7,7 +7,7 @@ const models = require('../models');
   try {
     await connectDB();
     for (const m of Object.values(models)) {
-      await m.init(); // membuat collection dan index
+      await m.init(); // making collection indexes
       console.log('OK', m.collection.name);
     }
   } catch (err) {

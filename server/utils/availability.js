@@ -1,7 +1,7 @@
 const { Schedule, Appointment } = require('../models');
 const { slotsFor } = require('./slots');
 
-// Slot yang belum lewat dan belum dipesan
+// Slots that have not passed and have not been booked
 module.exports = async function freeSlots(doctorId, date) {
   const slots = slotsFor(await Schedule.find({ doctor: doctorId }), date).filter((s) => s > new Date());
   if (!slots.length) return [];

@@ -23,18 +23,18 @@ router.get('/doctors', async (req, res) => {
 router.patch('/doctors/:id', async (req, res) => {
   const { status, reason } = req.body || {};
   if (!isValidObjectId(req.params.id) || !['approved', 'rejected'].includes(status))
-    return res.status(400).json({ message: 'Permintaan tidak valid' });
+    return res.status(400).json({ message: 'Invalid request' });
   if (status === 'rejected' && (typeof reason !== 'string' || !reason.trim()))
-    return res.status(400).json({ message: 'Alasan penolakan wajib diisi' });
+    return res.status(400).json({ message: 'Rejection reason is required' });
 
   const doctor = await DoctorProfile.findOneAndUpdate(
     { _id: req.params.id, status: 'pending' },
     { status, rejectionReason: status === 'rejected' ? reason.trim() : null },
     { returnDocument: 'after' }
   );
-  if (!doctor) return res.status(404).json({ message: 'Pengajuan tidak ditemukan' });
+  if (!doctor) return res.status(404).json({ message: 'Application not found' });
   await audit(req.user.id, `doctor_${status}`, doctor._id, reason);
-  res.json({ message: status === 'approved' ? 'Dokter disetujui' : 'Dokter ditolak' });
+  res.json({ message: status === 'approved' ? 'Doctor approved' : 'Doctor rejected' });
 });
 
 const statuses = ['booked', 'checked_in', 'in_progress', 'completed', 'cancelled'];
@@ -66,30 +66,30 @@ router.get('/appointments', async (req, res) => {
   });
 });
 
-// Penyelesaian sengketa: ubah status dengan alasan
+// Dispute resolution: change the status with a reason
 router.patch('/appointments/:id', async (req, res) => {
   const { status, reason } = req.body || {};
   if (!isValidObjectId(req.params.id) || !['booked', 'completed', 'cancelled'].includes(status))
-    return res.status(400).json({ message: 'Permintaan tidak valid' });
+    return res.status(400).json({ message: 'Invalid request' });
   if (typeof reason !== 'string' || !reason.trim())
-    return res.status(400).json({ message: 'Alasan wajib diisi' });
+    return res.status(400).json({ message: 'Reason is required' });
   const a = await Appointment.findById(req.params.id);
-  if (!a) return res.status(404).json({ message: 'Janji tidak ditemukan' });
-  if (a.status === status) return res.status(409).json({ message: 'Status sudah sama' });
+  if (!a) return res.status(404).json({ message: 'Appointment not found' });
+  if (a.status === status) return res.status(409).json({ message: 'Status is unchanged' });
   const before = a.status;
   a.status = status;
   if (status === 'booked') a.startedAt = a.finishedAt = undefined;
   try {
     await a.save();
   } catch (err) {
-    if (err.code === 11000) return res.status(409).json({ message: 'Slot sudah dipakai janji lain' });
+    if (err.code === 11000) return res.status(409).json({ message: 'Slot is already used by another appointment' });
     throw err;
   }
   await audit(req.user.id, `override_${before}_to_${status}`, a._id, reason.trim());
-  await notify(a.patient, `override:${a._id}:${Date.now()}`, 'Status janji temu diubah admin',
-    `Janji ${format(a.slotStart)}. Alasan: ${reason.trim()}`);
+  await notify(a.patient, `override:${a._id}:${Date.now()}`, 'Admin changed the appointment status',
+    `Appointment ${format(a.slotStart)}. Reason: ${reason.trim()}`);
   live.refresh();
-  res.json({ message: 'Status diubah' });
+  res.json({ message: 'Status changed' });
 });
 
 router.get('/audit', async (req, res) => {

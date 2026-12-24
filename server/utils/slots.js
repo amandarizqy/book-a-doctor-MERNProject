@@ -1,4 +1,4 @@
-// Jam praktik memakai waktu klinik (default WIB)
+// Practice hours use the clinic's local time (WIB by default)
 const OFFSET = process.env.CLINIC_UTC_OFFSET || '+07:00';
 const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const pad = (n) => String(n).padStart(2, '0');
@@ -8,7 +8,7 @@ const isDate = (d) => {
   return !Number.isNaN(x.getTime()) && x.toISOString().startsWith(d);
 };
 
-// Semua slot satu dokter pada satu tanggal, dari jadwal mingguannya
+// All slots for one doctor on a specific date, based on the weekly schedule
 function slotsFor(schedules, date) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   const result = [];
@@ -20,7 +20,7 @@ function slotsFor(schedules, date) {
   return result;
 }
 
-// Tanggal (di zona klinik) dari sebuah waktu
+// Clinic-zone date for a given time
 function clinicDate(time) {
   const sign = OFFSET[0] === '-' ? -1 : 1;
   return new Date(time.getTime() + sign * toMin(OFFSET.slice(1)) * 60000).toISOString().slice(0, 10);

@@ -6,7 +6,7 @@ const opts = { timestamps: true };
 const User = model('User', new Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-  passwordHash: { type: String, select: false }, // kosong jika login via Google
+  passwordHash: { type: String, select: false }, // empty when logging in via Google
   googleId: String,
   role: { type: String, enum: ['patient', 'doctor', 'admin'], default: 'patient' },
   isVerified: { type: Boolean, default: false },
@@ -48,7 +48,7 @@ const appointmentSchema = new Schema({
   finishedAt: Date,
   followUpOf: { type: Schema.Types.ObjectId, ref: 'Appointment' },
 }, opts);
-// Satu dokter tidak bisa punya dua janji aktif pada slot yang sama
+// One doctor cannot have two active appointments in the same slot
 appointmentSchema.index(
   { doctor: 1, slotStart: 1 },
   {
@@ -61,7 +61,7 @@ appointmentSchema.index(
 appointmentSchema.index({ patient: 1, slotStart: -1 });
 const Appointment = model('Appointment', appointmentSchema);
 
-// D4: Medical documents (file disimpan di S3, di sini hanya metadata)
+// D4: Medical documents (files are stored in S3; this contains only metadata)
 const MedicalDocument = model('MedicalDocument', new Schema({
   appointment: { ...ref('Appointment'), index: true },
   patient: ref('User'),
@@ -88,10 +88,10 @@ const AuditLog = model('AuditLog', new Schema({
   reason: String,
 }, { timestamps: { createdAt: true, updatedAt: false } }));
 
-// Notifikasi di aplikasi sekaligus antrean kirim email
+// In-app notification and email delivery queue
 const notificationSchema = new Schema({
   user: { ...ref('User'), index: true },
-  key: { type: String, required: true, unique: true }, // mencegah kiriman ganda
+  key: { type: String, required: true, unique: true }, // prevents duplicate delivery
   title: { type: String, required: true },
   body: { type: String, required: true },
   emailStatus: { type: String, enum: ['pending', 'sent', 'failed', 'skipped'], default: 'pending' },

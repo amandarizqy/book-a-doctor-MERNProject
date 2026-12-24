@@ -29,35 +29,35 @@ router.post('/', allow('doctor'), upload.fields([{ name: 'str', maxCount: 1 }, {
     const str = req.files?.str?.[0];
     const sip = req.files?.sip?.[0];
     if (!detect(str) || !detect(sip))
-      return res.status(400).json({ message: 'Unggah STR dan SIP dalam bentuk PDF, JPG, atau PNG' });
+      return res.status(400).json({ message: 'Upload STR and SIP as PDF, JPG, or PNG files' });
     if (typeof strNumber !== 'string' || !strNumber.trim() || typeof sipNumber !== 'string' || !sipNumber.trim())
-      return res.status(400).json({ message: 'Nomor STR dan SIP wajib diisi' });
+      return res.status(400).json({ message: 'STR and SIP numbers are required' });
     const sipDate = endOfDay(sipExpiresAt);
-    const strDate = strExpiresAt ? endOfDay(strExpiresAt) : null; // STR seumur hidup boleh kosong
+    const strDate = strExpiresAt ? endOfDay(strExpiresAt) : null; // lifetime STR may be left empty
     if (!sipDate || sipDate < new Date() || (strExpiresAt && (!strDate || strDate < new Date())))
-      return res.status(400).json({ message: 'Tanggal berlaku harus di masa depan' });
+      return res.status(400).json({ message: 'Expiry dates must be in the future' });
 
     const profile = await DoctorProfile.findOne({ user: req.user.id });
-    if (!profile) return res.status(404).json({ message: 'Profil dokter tidak ditemukan' });
+    if (!profile) return res.status(404).json({ message: 'Doctor profile not found' });
     const old = [profile.str?.fileKey, profile.sip?.fileKey].filter(Boolean);
     profile.str = { number: strNumber.trim(), fileKey: await save(str, 'str'), expiresAt: strDate };
     profile.sip = { number: sipNumber.trim(), fileKey: await save(sip, 'sip'), expiresAt: sipDate };
-    profile.status = 'pending'; // dokumen baru harus diperiksa ulang
+    profile.status = 'pending'; // new documents must be reviewed again
     await profile.save();
     for (const key of old) await bucket().delete(new mongoose.Types.ObjectId(key)).catch(() => {});
     await audit(req.user.id, 'license_submitted', profile._id);
-    res.json({ message: 'Dokumen dikirim, menunggu pemeriksaan admin' });
+    res.json({ message: 'Documents submitted and awaiting admin review' });
   });
 
-// Hanya admin yang boleh membuka dokumen izin
+// Only admins can view license documents
 router.get('/:id/:type', allow('admin'), async (req, res) => {
   const { id, type } = req.params;
   const profile = mongoose.isValidObjectId(id) && ['str', 'sip'].includes(type) && (await DoctorProfile.findById(id));
   const key = profile && profile[type]?.fileKey;
-  if (!key) return res.status(404).json({ message: 'Dokumen belum diunggah' });
+  if (!key) return res.status(404).json({ message: 'Document has not been uploaded' });
   const _id = new mongoose.Types.ObjectId(key);
   const [info] = await bucket().find({ _id }).toArray();
-  if (!info) return res.status(404).json({ message: 'Dokumen tidak ditemukan' });
+  if (!info) return res.status(404).json({ message: 'Document not found' });
   res.type(info.metadata.type).attachment(`${type}.${info.metadata.type.split('/')[1]}`)
     .set('X-Content-Type-Options', 'nosniff');
   bucket().openDownloadStream(_id).on('error', () => res.destroy()).pipe(res);

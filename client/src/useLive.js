@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { API_URL } from './api.js';
 
-// Muat data saat dibuka, saat server memberi sinyal, dan tiap 30 detik
+// Load data when opened, when the server sends a signal, and every 30 seconds
 export default function useLive(load) {
   const latest = useRef(load);
   latest.current = load;
