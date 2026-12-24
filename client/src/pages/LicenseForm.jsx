@@ -26,19 +26,19 @@ export default function LicenseForm({ profile, onSent }) {
   const until = profile?.sip?.expiresAt;
   return (
     <>
-      <h2>Izin praktik (STR dan SIP)</h2>
-      <p>{until ? `SIP berlaku sampai ${new Date(until).toLocaleDateString('id-ID', { dateStyle: 'long' })}.` : 'Dokumen belum diunggah.'}</p>
+      <h2>Practice license (STR and SIP)</h2>
+      <p>{until ? `SIP valid until ${new Date(until).toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'No documents uploaded yet.'}</p>
       {profile?.status === 'approved' && (
-        <p className="notice">Mengunggah dokumen baru akan menonaktifkan akunmu sampai disetujui admin lagi.</p>
+        <p className="notice">Uploading new documents deactivates your account until an admin approves it again.</p>
       )}
       <form className="search" onSubmit={submit}>
-        <label>Nomor STR<input name="strNumber" required /></label>
-        <label>File STR<input name="str" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></label>
-        <label>STR berlaku sampai (kosongkan jika seumur hidup)<input name="strExpiresAt" type="date" min={today()} /></label>
-        <label>Nomor SIP<input name="sipNumber" required /></label>
-        <label>File SIP<input name="sip" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></label>
-        <label>SIP berlaku sampai<input name="sipExpiresAt" type="date" min={today()} required /></label>
-        <button disabled={busy}>{busy ? 'Mengirim...' : 'Kirim dokumen'}</button>
+        <label>STR number<input name="strNumber" required /></label>
+        <label>STR file<input name="str" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></label>
+        <label>STR valid until (leave empty if lifetime)<input name="strExpiresAt" type="date" min={today()} /></label>
+        <label>SIP number<input name="sipNumber" required /></label>
+        <label>SIP file<input name="sip" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></label>
+        <label>SIP valid until<input name="sipExpiresAt" type="date" min={today()} required /></label>
+        <button disabled={busy}>{busy ? 'Sending...' : 'Send documents'}</button>
       </form>
       {message && <p className="success" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}

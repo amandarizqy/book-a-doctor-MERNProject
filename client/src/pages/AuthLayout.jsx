@@ -3,11 +3,11 @@ export default function AuthLayout({ children }) {
     <div className="auth">
       <aside className="intro">
         <strong className="brand">Book a Doctor</strong>
-        <h1>Tahu kapan harus datang, bukan sekadar antre.</h1>
-        <div className="ticket" aria-label="Contoh tiket antrean">
-          <span>Contoh nomor antrean</span>
+        <h1>Know when to arrive, not just that you are in line.</h1>
+        <div className="ticket" aria-label="Sample queue ticket">
+          <span>Sample queue number</span>
           <b>A-12</b>
-          <span>Perkiraan masuk 10.45</span>
+          <span>Estimated entry 10:45</span>
         </div>
       </aside>
       <main className="panel">{children}</main>

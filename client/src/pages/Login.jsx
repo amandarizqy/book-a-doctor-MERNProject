@@ -22,7 +22,7 @@ export default function Login({ onSignIn }) {
 
   return (
     <form onSubmit={submit}>
-      <h2>Masuk</h2>
+      <h2>Log in</h2>
       <label>Email
         <input name="email" type="email" value={form.email} onChange={change} required autoComplete="email" />
       </label>
@@ -30,8 +30,8 @@ export default function Login({ onSignIn }) {
         <input name="password" type="password" value={form.password} onChange={change} required autoComplete="current-password" />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? 'Memproses...' : 'Masuk'}</button>
-      <p>Belum punya akun? <Link to="/register">Daftar</Link></p>
+      <button disabled={busy}>{busy ? 'Please wait...' : 'Log in'}</button>
+      <p>Don't have an account? <Link to="/register">Sign up</Link></p>
     </form>
   );
 }

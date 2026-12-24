@@ -23,10 +23,10 @@ export default function VerifyDoctors() {
 
   return (
     <>
-      <h2>Verifikasi dokter</h2>
-      <p className="notice">Buka STR dan SIP, lalu cocokkan nomor dan masa berlakunya sebelum menyetujui.</p>
+      <h2>Verify doctors</h2>
+      <p className="notice">Open the STR and SIP, then check their numbers and expiry dates before approving.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {doctors?.length === 0 && <p>Tidak ada pengajuan yang menunggu.</p>}
+      {doctors?.length === 0 && <p>No applications are waiting.</p>}
       <ul>
         {doctors?.map((d) => (
           <li key={d.id}>
@@ -36,7 +36,7 @@ export default function VerifyDoctors() {
               <span>{d.email}</span>
               {['str', 'sip'].map((t) => (
                 <span key={t}>
-                  {t.toUpperCase()}: {d[t] ? `${d[t].number}${d[t].expiresAt ? `, sampai ${d[t].expiresAt.slice(0, 10)}` : ''}` : 'belum diunggah'}
+                  {t.toUpperCase()}: {d[t] ? `${d[t].number}${d[t].expiresAt ? `, valid until ${d[t].expiresAt.slice(0, 10)}` : ''}` : 'not uploaded'}
                 </span>
               ))}
             </div>
@@ -44,15 +44,15 @@ export default function VerifyDoctors() {
               {['str', 'sip'].filter((t) => d[t]).map((t) => (
                 <button key={t} className="plain"
                   onClick={() => download(`/license/${d.id}/${t}`).catch((e) => setError(e.message))}>
-                  Unduh {t.toUpperCase()}
+                  Download {t.toUpperCase()}
                 </button>
               ))}
             </div>
             <div className="row">
-              <button onClick={() => decide(d.id, 'approved')}>Setujui</button>
-              <input placeholder="Alasan penolakan" aria-label={`Alasan menolak ${d.name}`}
+              <button onClick={() => decide(d.id, 'approved')}>Approve</button>
+              <input placeholder="Rejection reason" aria-label={`Reason for rejecting ${d.name}`}
                 value={reasons[d.id] || ''} onChange={(e) => setReasons({ ...reasons, [d.id]: e.target.value })} />
-              <button className="plain" onClick={() => decide(d.id, 'rejected')}>Tolak</button>
+              <button className="plain" onClick={() => decide(d.id, 'rejected')}>Reject</button>
             </div>
           </li>
         ))}

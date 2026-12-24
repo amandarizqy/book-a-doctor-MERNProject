@@ -6,9 +6,10 @@ import VisitRecord from './VisitRecord.jsx';
 import { api } from '../api.js';
 import { dateTime, statusText } from '../format.js';
 
-const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export default function DoctorHome() {
+  const [tab, setTab] = useState('');
   const [status, setStatus] = useState('');
   const [profile, setProfile] = useState(null);
   const [record, setRecord] = useState('');
@@ -52,51 +53,74 @@ export default function DoctorHome() {
     }
   }
 
+  const approved = status === 'approved';
+  const current = tab || (approved ? 'queue' : 'license');
+  const tabs = [...(approved ? [['queue', "Today's queue"]] : []),
+    ['appointments', 'Appointments'], ['schedule', 'Schedule'], ['license', 'License']];
+
   return (
     <>
-      {status === 'pending' && <p className="notice">Akunmu menunggu persetujuan admin. Pasien belum bisa memesan.</p>}
-      {status === 'rejected' && <p className="notice">Pengajuanmu ditolak. Hubungi admin.</p>}
+      {status === 'pending' && <p className="notice">Your account is waiting for admin approval. Patients cannot book yet.</p>}
+      {status === 'rejected' && <p className="notice">Your application was rejected. {profile?.rejectionReason && `Reason: ${profile.rejectionReason}`}</p>}
+
+      <nav className="patient-nav" aria-label="Doctor menu">
+        {tabs.map(([id, label]) => (
+          <button key={id} className={current === id ? 'active' : ''} aria-current={current === id ? 'page' : undefined}
+            onClick={() => { setTab(id); setMessage(''); setError(''); }}>{label}</button>
+        ))}
+      </nav>
+
       {message && <p className="success" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
 
-      {status === 'approved' && <DoctorQueue />}
+      <section className="cards">
+        {current === 'queue' && <DoctorQueue />}
 
-      {profile && (
-        <LicenseForm profile={{ ...profile, status }}
-          onSent={() => { setStatus('pending'); api('/doctors/me').then((d) => setProfile(d.profile)); }} />
-      )}
+        {current === 'license' && profile && (
+          <LicenseForm profile={{ ...profile, status }}
+            onSent={() => { setTab('license'); setStatus('pending'); api('/doctors/me').then((d) => setProfile(d.profile)); }} />
+        )}
 
-      <h2>Jadwal praktik (WIB)</h2>
-      <form className="search" onSubmit={save}>
-        <div className="row">
-          {days.map((name, d) => (
-            <label key={name} className="check">
-              <input type="checkbox" checked={form.days.includes(d)} onChange={() => toggle(d)} />{name}
-            </label>
-          ))}
-        </div>
-        {field('startTime', 'Jam mulai', 'time')}
-        {field('endTime', 'Jam selesai', 'time')}
-        {field('slotMinutes', 'Menit per pasien', 'number')}
-        <button>Simpan jadwal</button>
-      </form>
+        {current === 'schedule' && (
+          <>
+            <h2>Practice schedule (WIB)</h2>
+            <form className="search" onSubmit={save}>
+              <div className="row">
+                {days.map((name, d) => (
+                  <label key={name} className="check">
+                    <input type="checkbox" checked={form.days.includes(d)} onChange={() => toggle(d)} />{name}
+                  </label>
+                ))}
+              </div>
+              {field('startTime', 'Start time', 'time')}
+              {field('endTime', 'End time', 'time')}
+              {field('slotMinutes', 'Minutes per patient', 'number')}
+              <button>Save schedule</button>
+            </form>
+          </>
+        )}
 
-      <h2>Janji temu pasien</h2>
-      {appointments.length === 0 && <p>Belum ada pasien yang memesan.</p>}
-      <ul>
-        {appointments.map((a) => (
-          <li key={a.id}>
-            <div><strong>{a.patientName}</strong><span>{dateTime(a.slotStart)}</span></div>
-            <span>{statusText[a.status]}</span>
-            {['in_progress', 'completed'].includes(a.status) && (
-              <button className="plain" onClick={() => setRecord(record === a.id ? '' : a.id)}>
-                {record === a.id ? 'Tutup catatan' : 'Catatan'}
-              </button>
-            )}
-            {record === a.id && <VisitRecord appointmentId={a.id} doctorId={a.doctorId} />}
-          </li>
-        ))}
-      </ul>
+        {current === 'appointments' && (
+          <>
+            <h2>Patient appointments</h2>
+            {appointments.length === 0 && <p>No patients have booked yet.</p>}
+            <ul>
+              {appointments.map((a) => (
+                <li key={a.id}>
+                  <div><strong>{a.patientName}</strong><span>{dateTime(a.slotStart)}</span></div>
+                  <span className={`badge ${a.status}`}>{statusText[a.status]}</span>
+                  {['in_progress', 'completed'].includes(a.status) && (
+                    <button className="plain" onClick={() => setRecord(record === a.id ? '' : a.id)}>
+                      {record === a.id ? 'Close record' : 'Visit record'}
+                    </button>
+                  )}
+                  {record === a.id && <VisitRecord appointmentId={a.id} doctorId={a.doctorId} />}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </>
   );
 }

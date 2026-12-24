@@ -3,19 +3,19 @@ import VerifyDoctors from './VerifyDoctors.jsx';
 import Monitor from './Monitor.jsx';
 import AuditLog from './AuditLog.jsx';
 
-const tabs = { 'Verifikasi dokter': VerifyDoctors, 'Janji temu': Monitor, 'Audit log': AuditLog };
+const tabs = { 'Verify doctors': VerifyDoctors, 'Appointments': Monitor, 'Audit log': AuditLog };
 
 export default function AdminHome() {
-  const [tab, setTab] = useState('Verifikasi dokter');
+  const [tab, setTab] = useState('Verify doctors');
   const View = tabs[tab];
   return (
     <>
-      <nav className="tabs">
+      <nav className="patient-nav" aria-label="Admin menu">
         {Object.keys(tabs).map((name) => (
-          <button key={name} className={tab === name ? 'active' : 'plain'} onClick={() => setTab(name)}>{name}</button>
+          <button key={name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}>{name}</button>
         ))}
       </nav>
-      <View />
+      <section className="cards"><View /></section>
     </>
   );
 }

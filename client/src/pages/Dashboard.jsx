@@ -11,10 +11,10 @@ export default function Dashboard({ user, onSignOut }) {
     <div className="dash">
       <header>
         <strong className="brand">Book a Doctor</strong>
-        <button onClick={onSignOut}>Keluar</button>
+        <button onClick={onSignOut}>Log out</button>
       </header>
       <main>
-        <h1>Halo, {user.name}</h1>
+        <h1>Hello, {user.name}</h1>
         {user.role !== 'admin' && <Notifications />}
         <Home />
       </main>

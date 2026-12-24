@@ -56,3 +56,38 @@ textarea { min-height:5rem; width:100%; }
 .tabs { display:flex; flex-wrap:wrap; gap:.5rem; }
 button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
 .pre { white-space:pre-wrap; }
+
+/* Patient navigation and cards */
+.patient-nav { position:sticky; top:0; z-index:1; display:flex; gap:.25rem; overflow-x:auto; margin:1.5rem 0; background:var(--paper); border-bottom:1px solid var(--line); }
+.patient-nav button { background:none; border-radius:0; border-bottom:4px solid transparent; white-space:nowrap; }
+.patient-nav button.active { background:none; color:var(--teal); border-bottom-color:var(--amber); }
+.cards h2 { margin-top:0; }
+.cards ul { display:grid; gap:.75rem; }
+.dash .cards li { background:#fff; border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem; }
+.badge { align-self:flex-start; margin-top:.3rem; padding:0 .6rem; border-radius:4px; background:var(--paper); font-weight:700; }
+.badge.cancelled { color:var(--danger); }
+button.plain.danger { color:var(--danger); }
+
+/* Laptop: wider page, lists in two columns when there is room */
+@media (min-width: 900px) {
+  .dash main { max-width:64rem; padding:2.5rem 2rem; }
+  .cards ul { grid-template-columns:repeat(auto-fill, minmax(26rem, 1fr)); align-items:start; }
+  .cards li:has(.slots) { grid-column:1 / -1; }
+}
+
+/* Phone: stacked forms, full-width buttons, menu shares the width */
+@media (max-width: 600px) {
+  .dash header { padding:.75rem 1rem; }
+  .dash main { padding:1.25rem 1rem 2rem; }
+  h1 { font-size:1.5rem; }
+  h2 { font-size:1.25rem; }
+  .search { flex-direction:column !important; align-items:stretch; }
+  .search > button { width:100%; }
+  .search input, .slots input, .slots textarea, .slots select { width:100%; min-width:0; }
+  .search .check input { width:auto; }
+  .patient-nav button { flex:1 0 auto; padding:.75rem .5rem; font-size:.9rem; }
+  .dash .cards li { flex-direction:column; align-items:stretch; padding:1rem; }
+  .cards li .row > button, .cards li > button { flex:1 1 auto; }
+  .panel { padding:1.5rem 1rem; align-items:flex-start; }
+  fieldset { flex-wrap:wrap; }
+}

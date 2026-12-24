@@ -36,7 +36,7 @@ export default function Documents({ appointmentId, canUpload }) {
       const res = await fetch(`${API_URL}/documents/${doc.id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
-      if (!res.ok) throw new Error('File tidak bisa diunduh');
+      if (!res.ok) throw new Error('Could not download the file');
       const url = URL.createObjectURL(await res.blob());
       const link = document.createElement('a');
       link.href = url;
@@ -48,19 +48,19 @@ export default function Documents({ appointmentId, canUpload }) {
   return (
     <div className="slots">
       {canUpload && (
-        <label>Tambah hasil lab, resep, atau foto (PDF/JPG/PNG, maksimal 5 MB)
+        <label>Add lab results, prescriptions, or photos (PDF/JPG/PNG, max 5 MB)
           <input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={busy} onChange={upload} />
         </label>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      {list?.length === 0 && <p>Belum ada file.</p>}
+      {list?.length === 0 && <p>No files yet.</p>}
       {list?.map((d) => (
         <div className="row" key={d.id}>
-          <span>{d.name}{d.reviewed && ' (sudah diperiksa)'}</span>
-          <button className="plain" disabled={busy} onClick={() => download(d)}>Unduh</button>
+          <span>{d.name}{d.reviewed && ' (reviewed)'}</span>
+          <button className="plain" disabled={busy} onClick={() => download(d)}>Download</button>
           {canUpload && !d.reviewed && (
             <button className="plain" disabled={busy}
-              onClick={() => run(() => api(`/documents/${d.id}`, { method: 'DELETE' }))}>Hapus</button>
+              onClick={() => run(() => api(`/documents/${d.id}`, { method: 'DELETE' }))}>Delete</button>
           )}
         </div>
       ))}

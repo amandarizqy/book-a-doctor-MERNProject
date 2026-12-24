@@ -17,7 +17,7 @@ export default function VisitRecord({ appointmentId, doctorId }) {
       .catch((e) => setError(e.message));
   }, [appointmentId]);
 
-  if (!form) return <p className="slots">{error || 'Memuat...'}</p>;
+  if (!form) return <p className="slots">{error || 'Loading...'}</p>;
 
   async function save(e) {
     e.preventDefault();
@@ -39,16 +39,16 @@ export default function VisitRecord({ appointmentId, doctorId }) {
   return (
     <div className="slots">
       <form onSubmit={save}>
-        {area('summary', 'Ringkasan kunjungan', true)}
-        {area('prescription', 'Resep dan anjuran')}
-        <button>Simpan catatan</button>
+        {area('summary', 'Visit summary', true)}
+        {area('prescription', 'Prescription and advice')}
+        <button>Save record</button>
       </form>
       {message && <p className="success" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {saved && (
         <>
-          <strong>Jadwalkan kontrol ulang (klik jam)</strong>
-          <SlotPicker doctorId={doctorId} action="Kontrol" onPick={async (slotStart) => {
+          <strong>Book a follow-up (choose a time)</strong>
+          <SlotPicker doctorId={doctorId} action="Follow-up at" onPick={async (slotStart) => {
             setMessage((await api(`/records/${appointmentId}/follow-up`, { body: { slotStart } })).message);
           }} />
         </>

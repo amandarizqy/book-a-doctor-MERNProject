@@ -33,39 +33,39 @@ export default function Monitor() {
 
   return (
     <>
-      <h2>Pantau janji temu</h2>
+      <h2>Monitor appointments</h2>
       <div className="row">
-        <label>Tanggal<input type="date" value={query.date} onChange={(e) => filter('date', e.target.value)} /></label>
-        <label>Nama dokter<input value={query.doctor} onChange={(e) => filter('doctor', e.target.value)} /></label>
+        <label>Date<input type="date" value={query.date} onChange={(e) => filter('date', e.target.value)} /></label>
+        <label>Doctor name<input value={query.doctor} onChange={(e) => filter('doctor', e.target.value)} /></label>
         <label>Status
           <select value={query.status} onChange={(e) => filter('status', e.target.value)}>
-            <option value="">Semua</option>
+            <option value="">All</option>
             {Object.entries(statusText).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </label>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {list?.length === 0 && <p>Tidak ada janji yang cocok.</p>}
+      {list?.length === 0 && <p>No matching appointments.</p>}
       <ul>
         {list?.map((a) => (
           <li key={a.id}>
             <div>
-              <strong>{a.patientName} dengan {a.doctorName}</strong>
+              <strong>{a.patientName} with {a.doctorName}</strong>
               <span>{dateTime(a.slotStart)}</span>
               <span>{statusText[a.status]}</span>
             </div>
             <button className="plain" onClick={() => setEdit(edit?.id === a.id ? null : { id: a.id, status: 'cancelled', reason: '' })}>
-              {edit?.id === a.id ? 'Tutup' : 'Ubah status'}
+              {edit?.id === a.id ? 'Close' : 'Change status'}
             </button>
             {edit?.id === a.id && (
               <form className="slots" onSubmit={override}>
-                <label>Status baru
+                <label>New status
                   <select value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
                     {['booked', 'completed', 'cancelled'].map((v) => <option key={v} value={v}>{statusText[v]}</option>)}
                   </select>
                 </label>
-                <label>Alasan<input required value={edit.reason} onChange={(e) => setEdit({ ...edit, reason: e.target.value })} /></label>
-                <button>Simpan perubahan</button>
+                <label>Reason<input required value={edit.reason} onChange={(e) => setEdit({ ...edit, reason: e.target.value })} /></label>
+                <button>Save changes</button>
               </form>
             )}
           </li>

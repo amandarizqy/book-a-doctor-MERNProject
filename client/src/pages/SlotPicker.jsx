@@ -33,15 +33,15 @@ export default function SlotPicker({ doctorId, initialDate, action, onPick }) {
 
   return (
     <div className="slots">
-      <label>Tanggal
+      <label>Date
         <input type="date" min={today()} value={date} onChange={(e) => { setError(''); setDate(e.target.value); }} />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      {date && !slots && !error && <p>Memuat slot...</p>}
-      {slots?.length === 0 && <p>Tidak ada slot kosong di tanggal ini. Coba tanggal lain.</p>}
+      {date && !slots && !error && <p>Loading times...</p>}
+      {slots?.length === 0 && <p>No open times on this date. Try another date.</p>}
       <div className="row">
         {slots?.map((s) => (
-          <button key={s} className="plain" disabled={busy} onClick={() => pick(s)} aria-label={`${action} jam ${time(s)}`}>
+          <button key={s} className="plain" disabled={busy} onClick={() => pick(s)} aria-label={`${action} ${time(s)}`}>
             {time(s)}
           </button>
         ))}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 
-const roles = [['patient', 'Pasien'], ['doctor', 'Dokter'], ['admin', 'Admin']];
+const roles = [['patient', 'Patient'], ['doctor', 'Doctor'], ['admin', 'Admin']];
 const empty = { name: '', email: '', password: '', specialty: '', clinic: '', fee: '', inviteCode: '' };
 
 export default function Register({ onSignIn }) {
@@ -36,9 +36,9 @@ export default function Register({ onSignIn }) {
 
   return (
     <form onSubmit={submit}>
-      <h2>Buat akun</h2>
+      <h2>Create account</h2>
       <fieldset>
-        <legend>Daftar sebagai</legend>
+        <legend>Sign up as</legend>
         {roles.map(([value, text]) => (
           <label key={value} className={role === value ? 'role active' : 'role'}>
             <input type="radio" name="role" value={value} checked={role === value} onChange={() => setRole(value)} />
@@ -46,20 +46,20 @@ export default function Register({ onSignIn }) {
           </label>
         ))}
       </fieldset>
-      {field('name', 'Nama lengkap', { autoComplete: 'name' })}
+      {field('name', 'Full name', { autoComplete: 'name' })}
       {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
-      {field('password', 'Password (minimal 8 karakter)', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
+      {field('password', 'Password (at least 8 characters)', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
       {role === 'doctor' && (
         <>
-          {field('specialty', 'Spesialisasi')}
-          {field('clinic', 'Klinik (opsional)', { required: false })}
-          {field('fee', 'Biaya konsultasi (opsional)', { required: false, type: 'number', min: 0 })}
+          {field('specialty', 'Specialty')}
+          {field('clinic', 'Clinic (optional)', { required: false })}
+          {field('fee', 'Consultation fee (optional)', { required: false, type: 'number', min: 0 })}
         </>
       )}
-      {role === 'admin' && field('inviteCode', 'Kode undangan', { type: 'password' })}
+      {role === 'admin' && field('inviteCode', 'Invite code', { type: 'password' })}
       {error && <p className="error" role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? 'Memproses...' : 'Daftar'}</button>
-      <p>Sudah punya akun? <Link to="/login">Masuk</Link></p>
+      <button disabled={busy}>{busy ? 'Please wait...' : 'Sign up'}</button>
+      <p>Already have an account? <Link to="/login">Log in</Link></p>
     </form>
   );
 }
