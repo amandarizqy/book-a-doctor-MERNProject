@@ -1,0 +1,38 @@
+:root { --ink:#14262b; --teal:#0f4c55; --paper:#eef4f2; --amber:#f2b134; --line:#b9cbc7; --danger:#a4271c; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Atkinson Hyperlegible', sans-serif; color:var(--ink); background:var(--paper); line-height:1.5; }
+h1,h2 { line-height:1.2; margin:0 0 1rem; }
+a { color:var(--teal); }
+.brand { font-size:1.15rem; }
+.status { padding:2rem; }
+
+.auth { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+.intro { background:var(--teal); color:#fff; padding:3rem; display:flex; flex-direction:column; justify-content:space-between; gap:2rem; }
+.intro h1 { font-size:2.5rem; max-width:14ch; }
+.ticket { background:#fff; color:var(--ink); width:15rem; padding:1.25rem; border-top:8px solid var(--amber); display:flex; flex-direction:column; }
+.ticket b { font-size:3.5rem; line-height:1.2; }
+.panel { display:flex; align-items:center; justify-content:center; padding:2rem; }
+form { width:100%; max-width:24rem; display:flex; flex-direction:column; gap:1rem; }
+label { display:flex; flex-direction:column; gap:.3rem; font-weight:700; }
+input { font:inherit; padding:.65rem .75rem; border:1px solid var(--line); border-radius:6px; background:#fff; }
+fieldset { border:0; padding:0; margin:0; display:flex; gap:.5rem; }
+legend { font-weight:700; margin-bottom:.3rem; }
+.role { flex:1; flex-direction:row; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; padding:.5rem; background:#fff; cursor:pointer; }
+.role.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+button { font:inherit; font-weight:700; padding:.7rem 1.2rem; border:0; border-radius:6px; background:var(--amber); color:var(--ink); cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+input:focus-visible, button:focus-visible, a:focus-visible, .role:focus-within { outline:3px solid var(--amber); outline-offset:2px; }
+.error { color:var(--danger); margin:0; }
+
+.dash header { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background:var(--teal); color:#fff; }
+.dash main { max-width:42rem; margin:0 auto; padding:3rem 1.5rem; overflow-wrap:anywhere; }
+.dash ul { list-style:none; padding:0; }
+.dash li { display:flex; justify-content:space-between; gap:1rem; padding:.9rem 0; border-bottom:1px solid var(--line); }
+.dash li span { color:#4d666c; }
+
+@media (max-width: 800px) {
+  .auth { grid-template-columns:1fr; }
+  .intro { padding:1.5rem; }
+  .intro h1 { font-size:1.6rem; margin:0; }
+  .ticket { display:none; }
+}
