@@ -1,11 +1,12 @@
-const views = {
-  patient: { title: 'Pasien', items: ['Cari dokter', 'Janji temu saya', 'Dokumen saya'] },
-  doctor: { title: 'Dokter', items: ['Upload STR/SIP', 'Jadwal praktik', 'Antrean hari ini'] },
-  admin: { title: 'Admin', items: ['Verifikasi dokter', 'Pantau janji temu', 'Audit log'] },
-};
+import PatientHome from './PatientHome.jsx';
+import DoctorHome from './DoctorHome.jsx';
+import AdminHome from './AdminHome.jsx';
+import Notifications from './Notifications.jsx';
+
+const views = { patient: PatientHome, doctor: DoctorHome, admin: AdminHome };
 
 export default function Dashboard({ user, onSignOut }) {
-  const view = views[user.role];
+  const Home = views[user.role];
   return (
     <div className="dash">
       <header>
@@ -14,11 +15,8 @@ export default function Dashboard({ user, onSignOut }) {
       </header>
       <main>
         <h1>Halo, {user.name}</h1>
-        <p>Kamu masuk sebagai {view.title.toLowerCase()} ({user.email}).</p>
-        <h2>Fitur yang akan datang</h2>
-        <ul>
-          {view.items.map((item) => <li key={item}>{item}<span>Belum tersedia</span></li>)}
-        </ul>
+        {user.role !== 'admin' && <Notifications />}
+        <Home />
       </main>
     </div>
   );

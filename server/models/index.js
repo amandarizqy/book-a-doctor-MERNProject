@@ -44,6 +44,8 @@ const appointmentSchema = new Schema({
     default: 'booked',
   },
   queueNumber: Number,
+  startedAt: Date,
+  finishedAt: Date,
   followUpOf: { type: Schema.Types.ObjectId, ref: 'Appointment' },
 }, opts);
 // Satu dokter tidak bisa punya dua janji aktif pada slot yang sama
@@ -66,6 +68,7 @@ const MedicalDocument = model('MedicalDocument', new Schema({
   fileKey: { type: String, required: true },
   fileName: String,
   mimeType: String,
+  size: Number,
   reviewedAt: Date,
 }, opts));
 
@@ -85,4 +88,15 @@ const AuditLog = model('AuditLog', new Schema({
   reason: String,
 }, { timestamps: { createdAt: true, updatedAt: false } }));
 
-module.exports = { User, DoctorProfile, Schedule, Appointment, MedicalDocument, VisitRecord, AuditLog };
+// Notifikasi di aplikasi sekaligus antrean kirim email
+const notificationSchema = new Schema({
+  user: { ...ref('User'), index: true },
+  key: { type: String, required: true, unique: true }, // mencegah kiriman ganda
+  title: { type: String, required: true },
+  body: { type: String, required: true },
+  emailStatus: { type: String, enum: ['pending', 'sent', 'failed', 'skipped'], default: 'pending' },
+  attempts: { type: Number, default: 0 },
+}, opts);
+const Notification = model('Notification', notificationSchema);
+
+module.exports = { User, DoctorProfile, Schedule, Appointment, MedicalDocument, VisitRecord, AuditLog, Notification };

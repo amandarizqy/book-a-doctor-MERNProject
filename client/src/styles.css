@@ -27,8 +27,6 @@ input:focus-visible, button:focus-visible, a:focus-visible, .role:focus-within {
 .dash header { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background:var(--teal); color:#fff; }
 .dash main { max-width:42rem; margin:0 auto; padding:3rem 1.5rem; overflow-wrap:anywhere; }
 .dash ul { list-style:none; padding:0; }
-.dash li { display:flex; justify-content:space-between; gap:1rem; padding:.9rem 0; border-bottom:1px solid var(--line); }
-.dash li span { color:#4d666c; }
 
 @media (max-width: 800px) {
   .auth { grid-template-columns:1fr; }
@@ -36,3 +34,25 @@ input:focus-visible, button:focus-visible, a:focus-visible, .role:focus-within {
   .intro h1 { font-size:1.6rem; margin:0; }
   .ticket { display:none; }
 }
+
+.dash h2 { margin-top:2.5rem; }
+.dash li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; padding:1rem 0; border-bottom:1px solid var(--line); }
+.dash li div:first-child:not(.row) { display:flex; flex-direction:column; }
+.dash form { max-width:none; }
+.search { flex-direction:row !important; flex-wrap:wrap; align-items:flex-end; }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.slots { width:100%; display:flex; flex-direction:column; gap:.75rem; align-items:flex-start; }
+.slots p { margin:0; }
+.check { flex-direction:row; align-items:center; font-weight:400; }
+button.plain { background:#fff; border:1px solid var(--line); }
+.success, .notice { padding:.75rem 1rem; background:#fff; border-left:5px solid var(--teal); }
+.notice { border-left-color:var(--amber); }
+
+.dash .ticket { margin-top:1.5rem; border:1px solid var(--line); border-top:8px solid var(--amber); }
+details.notice p { margin:.5rem 0 0; }
+
+textarea, select { font:inherit; padding:.65rem .75rem; border:1px solid var(--line); border-radius:6px; background:#fff; }
+textarea { min-height:5rem; width:100%; }
+.tabs { display:flex; flex-wrap:wrap; gap:.5rem; }
+button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+.pre { white-space:pre-wrap; }
